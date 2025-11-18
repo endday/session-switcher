@@ -4,7 +4,6 @@
   "author": "Fanesz",
   "main": "dist/background.js",
   "devDependencies": {
-    "@types/bun": "latest",
     "@types/chrome": "^0.0.323",
     "@types/firefox-webext-browser": "^120.0.4",
     "@types/webextension-polyfill": "^0.12.3",
@@ -29,16 +28,16 @@
   ],
   "license": "MIT",
   "scripts": {
-    "lint": "eslint src --ext .ts,.js --fix",
-    "lint:check": "eslint src --ext .ts,.js",
-    "lint:fix": "eslint src --ext .ts,.js --fix",
-    "format": "bunx prettier . --write",
-    "format:check": "bunx prettier . --check",
-    "build:firefox": "bun build/build.ts firefox",
-    "build:chrome": "bun build/build.ts chrome",
-    "dev:firefox": "bun run build:firefox && web-ext run --source-dir=dist",
-    "dev:chrome": "bun run build:chrome && web-ext run --source-dir=dist",
-    "clean": "bun build/clean-dist.ts"
+    "lint": "npx eslint src --ext .ts,.js --fix",
+    "lint:check": "npx eslint src --ext .ts,.js",
+    "lint:fix": "npx eslint src --ext .ts,.js --fix",
+    "format": "npx prettier . --write",
+    "format:check": "npx prettier . --check",
+    "build:firefox": "node build/build.mjs firefox",
+    "build:chrome": "node build/build.mjs chrome",
+    "dev:firefox": "npm run build:firefox && web-ext run --source-dir=dist",
+    "dev:chrome": "node scripts/dev-chrome.mjs",
+    "clean": "node build/clean-dist.mjs"
   },
   "type": "module"
 }

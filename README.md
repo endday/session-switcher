@@ -58,14 +58,15 @@ Kindly create an issue [here](https://github.com/fanesz/session-switcher/issues)
 ## 🛠️ Build Instructions
 
 ```bash
-# Install dependencies (requires Bun)
-bun install
+# Install dependencies
+npm install
 
 # Dev the project
-bun run dev:<firefox or chrome>
+npm run dev:<firefox or chrome>
+# (如 Chrome 不在 PATH，可设置环境变量 CHROME_BIN 指向 chrome.exe)
 
 # Build the project
-bun run build:<firefox or chrome>
+npm run build:<firefox or chrome>
 ```
 
 ---

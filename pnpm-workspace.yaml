@@ -1,0 +1,7 @@
+allowedBuiltDependencies:
+  - esbuild
+  - spawn-sync
+
+onlyBuiltDependencies:
+  - esbuild
+  - spawn-sync
