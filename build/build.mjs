@@ -10,6 +10,7 @@ const rootDir = path.resolve(__dirname, "..");
 const distDir = path.join(rootDir, "dist");
 const popupDist = path.join(distDir, "popup");
 const popupSrc = path.join(rootDir, "src", "popup");
+const contentDist = path.join(distDir, "content");
 const assetsDir = path.join(rootDir, "src", "assets");
 
 const target = process.argv[2];
@@ -25,6 +26,7 @@ console.log(`Building Session Switcher Extension for ${target}...`);
 await rm(distDir, { recursive: true, force: true });
 await mkdir(path.join(distDir, "background"), { recursive: true });
 await mkdir(popupDist, { recursive: true });
+await mkdir(contentDist, { recursive: true });
 
 console.log("Compiling TypeScript with esbuild...");
 await build({
@@ -43,6 +45,17 @@ await build({
   entryPoints: ["src/popup/index.ts"],
   bundle: true,
   outfile: path.join(distDir, "popup", "index.js"),
+  platform: "browser",
+  target: esbuildTarget,
+  format: "iife",
+  minify: false,
+  sourcemap: false,
+});
+
+await build({
+  entryPoints: ["src/content/index.ts"],
+  bundle: true,
+  outfile: path.join(contentDist, "index.js"),
   platform: "browser",
   target: esbuildTarget,
   format: "iife",

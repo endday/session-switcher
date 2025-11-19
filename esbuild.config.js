@@ -22,3 +22,14 @@ await build({
   minify: false,
   sourcemap: false,
 });
+
+await build({
+  entryPoints: ["src/content/index.ts"],
+  bundle: true,
+  outfile: "dist/content/index.js",
+  platform: "browser",
+  target: "firefox109",
+  format: "iife",
+  minify: false,
+  sourcemap: false,
+});

@@ -67,3 +67,39 @@
 ## 后续测试
 - 覆盖：自动备份触发节流、提示消抖、域规则生效/禁用、快照去重、恢复功能。
 - 手动验证：Chrome/Firefox 上常见登录流程；未配置域不弹提示；“本域不再提示”可恢复。 
+
+## 工程优化
+## 当前进展
+- 内容脚本：收敛登录检测信号，移除 input 点击触发；保留表单 submit、登录按钮点击；新增疑似账号/密码输入的 Enter 触发，增加上下文收集。
+- 内容脚本：输出 loaded/login form observed/loginAttempt 日志，便于调试。
+- 构建：esbuild/webpack/build.mjs 已包含 content/index.ts，manifest 已配置 content_scripts。
+- 工程优化：记录 wxt 作为潜在 Vite/HMR 方案，当前沿用 esbuild/webpack + 手写 manifest；短期可用 web-ext --watch 配合构建 watch，待自动备份/登录检测稳定后再评估迁移。
+## 下一轮迭代计划（细化）
+1) 数据/规则基线
+   - 定义 STORAGE_KEYS（BACKUPS/DOMAIN_RULES/USER_DOMAIN_RULES/PROMPT_PREFERENCES 等）默认值与优先级（用户 > 远程 > 默认），沉淀 schema 草稿。
+   - 梳理 snapshot 摘要字段（domain/url/timestamp/uid/token/标识 key 的 hash/摘要），约定 hash/截断算法与加盐规则。
+   - 产出：schema 草稿 + 常量表（ts/说明文档）。
+2) 规则加载与缓存
+   - 远程 URL fetch + 缓存替换/回退流程（成功全量替换，失败使用上次缓存），支持用户自定义 URL/刷新/关闭。
+   - snapshotLimit 裁剪/去重策略；导入/导出用户规则入口（JSON 文本 + 错误提示）。
+   - 产出：加载流程图 + 错误提示清单 + 裁剪策略说明。
+3) 自动备份服务
+   - 调度：tabs.onUpdated(complete)+登录上报+alarms(5~15min)+手动触发；在 idle/visibilitychange 时暂停/恢复轮询。
+   - 写入结构 backups[domain]=[{id,timestamp,summary,metadata,session}]；按域去重/保留 N 份（默认 3）；失败重试/回退逻辑。
+   - 产出：状态机 + 节流/去重参数 + 失败回退方案。
+4) 登录提醒链路
+   - 内容脚本监听 form submit/登录按钮 click/回车，debounce 后通过 runtime message 上报 {event,tabId,time,url}；必要时附带登录表单位置/账号字段。
+   - Background 校验登录成功（请求/DOM/存储变化）后弹窗，选项：新建/覆盖/稍后/60 分钟内不再提示；记录抑制窗口。
+   - 产出：消息协议定义 + 关键时序草稿。
+5) Popup/UI
+   - 列表：摘要/时间/uid/标签；操作：恢复/删除/导出；过滤：URL 关键字/域名、自动 vs 手动；开关：自动保存、登录提醒。
+   - 空态/错误态/加载态；用户规则导入入口；提示 snapshotLimit 已裁剪。
+   - 产出：组件拆分清单 + 字段契约 + 低保真线稿。
+6) 变更检测与安全
+   - cookies/localStorage/sessionStorage 摘要算法（hash/Top-K 键值）；identityKeys 词表；token/uid 正则/词表；变更阈值与触发条件。
+   - 频控：每域写入上限/最小间隔；同内容去重；后台告警/日志字段。
+   - 产出：摘要/阈值表 + 频控规则说明。
+7) 文档与验证
+   - 更新 README/agent.md：自动备份、登录提醒、远程/自定义规则、安全说明。
+   - 手测清单（Chrome/Firefox）：成功/失败登录、60 分钟抑制、备份保留/恢复、导入/导出、禁用自动保存。
+   - 评估 wxt 替换现有 build 的迁移风险与路线（保持 manifest 写法兼容）。
