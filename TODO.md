@@ -103,3 +103,12 @@
    - 更新 README/agent.md：自动备份、登录提醒、远程/自定义规则、安全说明。
    - 手测清单（Chrome/Firefox）：成功/失败登录、60 分钟抑制、备份保留/恢复、导入/导出、禁用自动保存。
    - 评估 wxt 替换现有 build 的迁移风险与路线（保持 manifest 写法兼容）。
+## wxt 迁移要点（基于最新文档确认）
+- 配置：使用 wxt.config.ts（defineConfig），可设置 outDir=dist 方便 web-ext；manifestVersion=MV3。
+- Manifest：在 src/manifest.ts 用 defineManifest 声明权限/host_permissions/action/options/background/content_scripts，必要时 browser.chrome/firefox 差异化；commands/omnibox 同 manifest。
+- 入口/目录：约定 src/background index.ts、src/content/index.ts（可多入口）、src/popup/main.ts[x]，共享类型放 src/shared；别名通过 config alias（默认 /@/ 指向 src）。
+- 资源：public/ 直拷贝输出根；图标可放 public/icons 或 staticDir。
+- 脚本：新增 wxt dev/build；保留 web-ext run/sign 指向 wxt 产物目录（outDir/{chrome-mv3,firefox-mv3}）。
+- MV3 注意：background 为 service worker，确认 tabs/cookies/storage/scripting/activeTab/host_permissions 全写；如需持久逻辑用 alarms/offscreen。
+- 验证：wxt dev --chrome/--firefox HMR 验证；wxt build 后 web-ext run --source-dir outDir/firefox-mv3，Chrome 直接加载解压包。
+- 风险：若旧逻辑依赖 MV2 持久后台，需改造；多内容脚本需在 config/manifest 声明 entrypoints/matches/run_at。
